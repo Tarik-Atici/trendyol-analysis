@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trendyol Operations — Mini Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #FF6000;
+    --orange-dim: #FF600022;
+    --dark: #0D0D0D;
+    --card: #141414;
+    --border: #2A2A2A;
+    --muted: #666;
+    --text: #E8E8E8;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 48px 60px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, #FF600033 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 700px;
+  }
+  .header h1 span { color: var(--orange); }
+  .meta {
+    display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap;
+  }
+  .meta-item { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .meta-item strong { color: var(--text); display: block; font-size: 13px; margin-top: 2px; }
+
+  /* LAYOUT */
+  .body { padding: 48px 60px; max-width: 1100px; }
+
+  /* PROBLEM BLOCK */
+  .problem {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--orange);
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    border-radius: 2px;
+  }
+  .problem .section-label { color: var(--orange); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .problem p { font-size: 15px; line-height: 1.75; color: #C8C8C8; }
+
+  /* GRID */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--orange);
+    opacity: 0.4;
+  }
+  .stat-card .num {
+    font-size: 36px; font-weight: 800; color: var(--orange);
+    font-family: var(--mono); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-card .desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* FRAMEWORK */
+  .framework-title {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+  }
+  .steps { display: flex; flex-direction: column; gap: 2px; margin-bottom: 40px; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr auto;
+    gap: 20px; align-items: start;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 20px 24px; border-radius: 2px;
+    transition: border-color 0.2s;
+  }
+  .step:hover { border-color: #444; }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; color: var(--orange);
+    font-weight: 500; padding-top: 3px;
+  }
+  .step-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .step-body p { font-size: 13px; color: #999; line-height: 1.6; }
+  .step-tag {
+    font-family: var(--mono); font-size: 10px;
+    background: var(--orange-dim); color: var(--orange);
+    padding: 4px 10px; border-radius: 2px;
+    white-space: nowrap; height: fit-content;
+    margin-top: 3px;
+  }
+
+  /* IMPACT TABLE */
+  .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .impact-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 24px; border-radius: 2px;
+  }
+  .impact-card h4 { font-size: 13px; color: var(--muted); margin-bottom: 12px; font-family: var(--mono); letter-spacing: 0.08em; }
+  .impact-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #1E1E1E; }
+  .impact-row:last-child { border-bottom: none; }
+  .impact-row .metric { font-size: 13px; color: #AAA; }
+  .impact-row .value { font-family: var(--mono); font-size: 13px; color: var(--orange); font-weight: 500; }
+
+  /* FOOTER NOTE */
+  .note {
+    background: #0F0F0F; border: 1px solid var(--border);
+    padding: 20px 24px; border-radius: 2px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    line-height: 1.7;
+  }
+  .note strong { color: var(--text); }
+
+  @media (max-width: 700px) {
+    .header, .body { padding: 28px 20px; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 36px 1fr; }
+    .step-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label">Mini Operational Analysis — Trendyol Operations Team</div>
+  <h1>Reducing <span>Order Exception Backlog</span><br>through Predictive Automation</h1>
+  <div class="meta">
+    <div class="meta-item">FOCUS AREA <strong>Fulfillment Operations</strong></div>
+    <div class="meta-item">APPROACH <strong>Data-Driven + Automation</strong></div>
+    <div class="meta-item">SCOPE <strong>Pre-Dispatch Exception Handling</strong></div>
+    <div class="meta-item">FORMAT <strong>Framework Proposal</strong></div>
+  </div>
+</div>
+
+<div class="body">
+
+  <div class="problem">
+    <div class="section-label">Problem Statement</div>
+    <p>
+      In high-volume e-commerce operations, a significant share of orders enter an "exception" state before dispatch — caused by inventory mismatches, address validation failures, seller non-compliance, or system sync delays. These exceptions are largely reactive: they're caught after they occur, handled manually, and create cascading delays across fulfillment SLAs. At Trendyol's scale (millions of daily orders), even a 1–2% exception rate translates to tens of thousands of stalled orders per day.
+    </p>
+  </div>
+
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="num">~2%</div>
+      <div class="desc">Industry avg. pre-dispatch exception rate in large-scale e-commerce operations</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">40–65%</div>
+      <div class="desc">Of exceptions are caused by a predictable, repeating set of root causes (addressable with ML)</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">3×</div>
+      <div class="desc">Cost multiplier of reactive vs. proactive exception resolution in fulfillment ops</div>
+    </div>
+  </div>
+
+  <div class="framework-title">Proposed Framework — 4-Step Predictive Exception Pipeline</div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h4>Exception Pattern Mining</h4>
+        <p>Analyze historical order data to identify the top exception categories by frequency, seller, SKU cluster, and time-of-day. Build a structured taxonomy to distinguish "one-off" vs. "recurring systemic" exceptions.</p>
+      </div>
+      <div class="step-tag">DATA</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h4>Risk Scoring at Order Ingestion</h4>
+        <p>Apply a lightweight ML model (or rule-based scoring as MVP) to flag high-risk orders at the moment they enter the system — before warehouse assignment. Features: seller compliance score, address quality, SKU availability delta, order volume spike indicators.</p>
+      </div>
+      <div class="step-tag">AUTOMATION</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h4>Automated Pre-Routing</h4>
+        <p>High-risk orders are automatically routed to a priority resolution queue — triggering seller alerts, address correction flows, or inventory reallocation — before they stall in the main fulfillment pipeline. Reduces manual triage load by decoupling exceptions from the main flow.</p>
+      </div>
+      <div class="step-tag">OPS DESIGN</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h4>Real-Time Ops Dashboard + Feedback Loop</h4>
+        <p>A live dashboard tracks exception rate by category, resolution time, and seller-level trends. Model predictions are validated against outcomes weekly, enabling continuous scoring improvement and closing the data loop.</p>
+      </div>
+      <div class="step-tag">VISIBILITY</div>
+    </div>
+  </div>
+
+  <div class="impact-grid">
+    <div class="impact-card">
+      <h4>ESTIMATED IMPACT METRICS</h4>
+      <div class="impact-row">
+        <span class="metric">Exception detection speed</span>
+        <span class="value">Real-time vs. post-hoc</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">Manual triage volume</span>
+        <span class="value">↓ 50–60%</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">Avg. exception resolution time</span>
+        <span class="value">↓ ~40%</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">Fulfillment SLA breach rate</span>
+        <span class="value">↓ measurably</span>
+      </div>
+    </div>
+    <div class="impact-card">
+      <h4>IMPLEMENTATION COMPLEXITY</h4>
+      <div class="impact-row">
+        <span class="metric">MVP (rule-based scoring)</span>
+        <span class="value">2–4 weeks</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">ML model (v1)</span>
+        <span class="value">6–8 weeks</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">Dashboard integration</span>
+        <span class="value">Parallel track</span>
+      </div>
+      <div class="impact-row">
+        <span class="metric">Data dependency</span>
+        <span class="value">Historical order logs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Note from author:</strong> This analysis is built on publicly available e-commerce operations research and industry benchmarks. The goal isn't to prescribe — it's to demonstrate a structured, data-driven way of thinking about operational problems. I'd love to learn where Trendyol's Operations team actually focuses its energy and what problems look different from the inside.
+  </div>
+
+</div>
+</body>
+</html>
